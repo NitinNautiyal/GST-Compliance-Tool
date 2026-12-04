@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pre-file Check — November 2026 | GST Compliance</title>
+  <style>
+    :root {
+      --bg-page: #F6F4EF;
+      --bg-subtle: #EDE9DF;
+      --bg-card: #FFFFFF;
+      --bg-card-resolved: #FAF8F4;
+      --ink: #171614;
+      --ink-muted: #524E48;
+      --border: #9E978B;
+      --border-soft: #DCD6CA;
+
+      --green-ink: #14532D;
+      --green-bg: #ECF7F0;
+      --green-border: #2E7D4F;
+
+      --amber-ink: #78350F;
+      --amber-bg: #FEF6E6;
+      --amber-border: #B45309;
+
+      --red-ink: #7F1D1D;
+      --red-bg: #FEF0F0;
+      --red-border: #B91C1C;
+
+      --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+      --radius: 8px;
+      --radius-sm: 5px;
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.5rem;
+      --space-6: 2rem;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg-page);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 0.5rem;
+      left: 0.5rem;
+      z-index: 100;
+      background: var(--ink);
+      color: var(--bg-card);
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    :where(a, button, input, textarea, select, summary):focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .serif { font-family: var(--font-serif); }
+    .num { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); font-size: 0.85em; }
+
+    /* Top bar */
+    .topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-soft);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 0.125rem;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-meta {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Stepper nav */
+    .stepper {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .stepper-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0.5rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .step-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .step-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.75rem;
+      min-block-size: 36px;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .step-btn:hover {
+      background: var(--bg-card);
+      color: var(--ink);
+    }
+
+    .step-btn[aria-current="step"] {
+      background: var(--bg-card);
+      border-color: var(--border);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      inline-size: 1.35rem;
+      block-size: 1.35rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .step-btn[aria-current="step"] .step-num {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg-card);
+    }
+
+    .live-risk-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.7rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+    }
+
+    .live-risk-pill strong {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+    }
+
+    /* Main layout */
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3.5rem;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-serif);
+      margin: 0;
+      text-wrap: balance;
+      letter-spacing: -0.015em;
+    }
+
+    h1 {
+      font-size: clamp(1.55rem, 1.2rem + 1.5vw, 2.1rem);
+      line-height: 1.2;
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      line-height: 1.25;
+    }
+
+    p {
+      margin: 0;
+      max-width: 72ch;
+      text-wrap: pretty;
+    }
+
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .subtitle {
+      color: var(--ink-muted);
+      margin-top: 0.35rem;
+      font-size: 0.95rem;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.5rem 0.95rem;
+      min-block-size: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg-card);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #2C2A26;
+    }
+
+    .btn-sm {
+      font-size: 0.82rem;
+      padding: 0.35rem 0.7rem;
+      min-block-size: 32px;
+    }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .stat-val {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-top: 0.35rem;
+    }
+
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-top: 0.3rem;
+    }
+
+    /* Status chips & vendor chips */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-page);
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .vendor-chip {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-page);
+      font-size: 0.82rem;
+    }
+
+    .vendor-chip-name { font-weight: 600; }
+    .vendor-chip-gstin { color: var(--ink-muted); font-family: var(--font-mono); font-size: 0.78rem; }
+
+    .tone-green { background: var(--green-bg); border-color: var(--green-border); color: var(--green-ink); }
+    .tone-amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber-ink); }
+    .tone-red   { background: var(--red-bg);   border-color: var(--red-border);   color: var(--red-ink); }
+
+    /* Collapsed auto-resolved bar */
+    .matched-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--green-border);
+      border-left: 4px solid var(--green-border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1.1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .matched-banner-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .matched-banner-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+    }
+
+    /* Judgment cards */
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .j-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+
+    .j-card.is-low {
+      border-left: 4px solid var(--amber-border);
+    }
+
+    .j-card.is-resolved {
+      background: var(--bg-card-resolved);
+      border-color: var(--border-soft);
+    }
+
+    .j-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .j-head-left {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .j-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .j-title {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .j-stake {
+      text-align: right;
+    }
+
+    .j-stake-label {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .j-stake-val {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.75rem;
+      margin: 0.95rem 0;
+    }
+
+    .compare-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.85rem;
+      font-size: 0.86rem;
+    }
+
+    .compare-box-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.35rem;
+    }
+
+    .compare-kv {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.12rem 0;
+    }
+
+    .ai-box {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .ai-box-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .ai-reason {
+      font-size: 0.94rem;
+    }
+
+    /* Action buttons */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .decision-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .dec-btn {
+      appearance: none;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      min-block-size: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .dec-btn:hover { background: var(--bg-subtle); }
+
+    .dec-btn[aria-pressed="true"].dec-accept {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-ink);
+    }
+
+    .dec-btn[aria-pressed="true"].dec-hold {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-ink);
+    }
+
+    .dec-btn[aria-pressed="true"].dec-reject {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-ink);
+    }
+
+    /* Override box */
+    .override-panel {
+      margin-top: 0.85rem;
+      padding: 0.9rem 1rem;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-sm);
+    }
+
+    .override-panel label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .override-hint {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .override-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: flex-start;
+    }
+
+    .input-text {
+      flex: 1 1 280px;
+      font: inherit;
+      font-size: 0.9rem;
+      padding: 0.45rem 0.65rem;
+      min-block-size: 38px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      color: var(--ink);
+    }
+
+    .input-text[aria-invalid="true"] {
+      border-color: var(--red-border);
+    }
+
+    .error-msg {
+      color: var(--red-ink);
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-top: 0.35rem;
+    }
+
+    /* WhatsApp message draft */
+    .chase-box {
+      margin-top: 0.9rem;
+      border-top: 1px solid var(--border-soft);
+      padding-top: 0.85rem;
+    }
+
+    .chase-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .chase-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .chase-msg {
+      background: var(--bg-page);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.8rem;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+
+    caption {
+      text-align: left;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--bg-subtle);
+    }
+
+    th, td {
+      padding: 0.6rem 0.85rem;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-wrap: balance;
+    }
+
+    tbody tr:last-child td { border-bottom: 0; }
+    .td-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Callout note */
+    .notice {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem 1.1rem;
+      font-size: 0.9rem;
+      margin-top: 1.25rem;
+    }
+
+    .section-gap { margin-top: 1.5rem; }
+
+    /* Native dialog */
+    dialog {
+      max-width: min(920px, 94vw);
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+      color: var(--ink);
+      padding: 0;
+    }
+
+    dialog::backdrop {
+      background: rgba(23, 22, 20, 0.45);
+    }
+
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--bg-subtle);
+    }
+
+    .dialog-body {
+      padding: 1.25rem;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
+    .dialog-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      padding: 0.9rem 1.25rem;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    /* Sign-off footer bar */
+    .queue-footer {
+      margin-top: 1.5rem;
+      padding: 1rem 1.25rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    @media (forced-colors: active) {
+      .j-card, .stat-card, .card, .btn, .dec-btn, .chip, .vendor-chip, .live-risk-pill {
+        border: 1px solid CanvasText;
+      }
+      .step-btn[aria-current="step"] {
+        outline: 2px solid Highlight;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-title">GST Pre-file Check</span>
+        <span class="brand-meta">Meridian Precision Components Pvt. Ltd. · GSTIN <span class="mono">27AABCM4821K1Z9</span> · Nov 2026</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-sm" id="open-audit-btn">Audit log (<span id="audit-count">0</span>)</button>
+        <button type="button" class="btn btn-sm" id="reset-demo-btn">Reset demo</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="stepper" aria-label="Pre-file workflow">
+    <div class="stepper-inner">
+      <ol class="step-list" role="list">
+        <li>
+          <button type="button" class="step-btn" data-screen="overview" aria-current="step">
+            <span class="step-num">1</span>
+            <span>Month overview</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="step-btn" data-screen="queue">
+            <span class="step-num">2</span>
+            <span>Review queue (<span id="step-pending-count">7</span>)</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="step-btn" data-screen="signoff">
+            <span class="step-num">3</span>
+            <span>Pre-file sign-off</span>
+          </button>
+        </li>
+      </ol>
+      <div class="live-risk-pill" aria-live="off">
+        <span>Unresolved ITC at risk:</span>
+        <strong class="num" id="header-itc-risk">₹0</strong>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" tabindex="-1"></main>
+
+  <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <dialog id="audit-dialog" aria-labelledby="audit-dialog-title">
+    <div class="dialog-head">
+      <h1 id="audit-dialog-title" style="font-size: 1.25rem;">Pre-file Decision Audit Log</h1>
+      <button type="button" class="btn btn-sm" id="close-audit-btn">Close</button>
+    </div>
+    <div class="dialog-body" id="audit-dialog-body"></div>
+    <div class="dialog-foot">
+      <button type="button" class="btn" id="export-csv-modal-btn">Export CSV</button>
+      <button type="button" class="btn btn-primary" id="close-audit-foot-btn">Done</button>
+    </div>
+  </dialog>
+
+  <dialog id="file-dialog" aria-labelledby="file-dialog-title">
+    <div class="dialog-head">
+      <h1 id="file-dialog-title" style="font-size: 1.25rem;">Simulated GSTR-3B &amp; IMS Sign-off</h1>
+      <button type="button" class="btn btn-sm" id="close-file-btn">Close</button>
+    </div>
+    <div class="dialog-body" id="file-dialog-body"></div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-primary" id="close-file-foot-btn">Return to sign-off summary</button>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- 1. Synthetic Dataset: 12 Vendors, 40 Purchase Invoices, 1 IMS-only Credit Note ---
+      const VENDORS = [
+        { id: 'V01', name: 'Apex Industrial Fasteners Pvt Ltd', gstin: '27AAACA1121B1Z5', state: 'MH' },
+        { id: 'V02', name: 'Deccan Steel & Alloys LLP', gstin: '27AABCD2341C1Z8', state: 'MH' },
+        { id: 'V03', name: 'Kaveri Packaging Solutions', gstin: '29AABCK3451D1Z2', state: 'KA' },
+        { id: 'V04', name: 'Narmada Logistics Corp', gstin: '27AAACN4561E1Z4', state: 'MH' },
+        { id: 'V05', name: 'Vindhya Precision Tooling', gstin: '27AABCV5671F1Z1', state: 'MH' },
+        { id: 'V06', name: 'Sahyadri Electricals & Switchgear', gstin: '27AAACS6781G1Z9', state: 'MH' },
+        { id: 'V07', name: 'Shree Ganesh Logistics', gstin: '27AAACS9102D1Z4', state: 'MH' },
+        { id: 'V08', name: 'Sri Ganesh Logistics Pvt Ltd', gstin: '27AABCS4418M1Z2', state: 'MH' },
+        { id: 'V09', name: 'Zenith Polymers India', gstin: '24AAICZ7891H1Z6', state: 'GJ' },
+        { id: 'V10', name: 'Malabar Paper & Board Mills', gstin: '32AABCM8901J1Z3', state: 'KL' },
+        { id: 'V11', name: 'Spice Route Hospitality', gstin: '27AABCS9012K1Z7', state: 'MH' },
+        { id: 'V12', name: 'Orion Office Supplies', gstin: '27AAACO1234L1Z0', state: 'MH' }
+      ];
+
+      // 32 exact matches across vendors + 2 rounding tolerance + 6 PR judgment items = 40 PR invoices
+      const EXACT_SEEDS = [
+        ['PR-01', 'V01', 'AIF/26/401', '2026-11-02', 42000, 18, 'Machined bolts M12'],
+        ['PR-02', 'V01', 'AIF/26/419', '2026-11-06', 38500, 18, 'Hex nuts & washers'],
+        ['PR-03', 'V01', 'AIF/26/442', '2026-11-12', 51000, 18, 'Stainless anchor studs'],
+        ['PR-04', 'V01', 'AIF/26/468', '2026-11-19', 29000, 18, 'Flange fasteners lot'],
+        ['PR-05', 'V02', 'DSA/26/112', '2026-11-03', 110000, 18, 'CRCA steel sheets 2mm'],
+        ['PR-06', 'V02', 'DSA/26/128', '2026-11-09', 84000, 18, 'MS bright bars 25mm'],
+        ['PR-07', 'V02', 'DSA/26/145', '2026-11-16', 65000, 18, 'Alloy rounds EN24'],
+        ['PR-08', 'V02', 'DSA/26/161', '2026-11-24', 92000, 18, 'Galvanised strips'],
+        ['PR-09', 'V03', 'KPS/26/701', '2026-11-04', 24000, 12, 'Corrugated cartons 5-ply'],
+        ['PR-10', 'V03', 'KPS/26/719', '2026-11-10', 31000, 12, 'Export pallet boxes'],
+        ['PR-11', 'V03', 'KPS/26/734', '2026-11-17', 19500, 12, 'Edge protectors & strapping'],
+        ['PR-12', 'V03', 'KPS/26/758', '2026-11-23', 28000, 12, 'Foam inserts custom'],
+        ['PR-13', 'V04', 'NLC/26/1012', '2026-11-02', 35000, 12, 'Inbound freight Pune-Mumbai'],
+        ['PR-14', 'V04', 'NLC/26/1025', '2026-11-08', 41000, 12, 'Container haulage'],
+        ['PR-15', 'V04', 'NLC/26/1039', '2026-11-14', 28000, 12, 'Line-haul Nashik'],
+        ['PR-16', 'V05', 'VPT/26/210', '2026-11-05', 56000, 18, 'Carbide end mills'],
+        ['PR-17', 'V05', 'VPT/26/227', '2026-11-11', 44000, 18, 'CNC collets & holders'],
+        ['PR-18', 'V05', 'VPT/26/249', '2026-11-20', 61000, 18, 'Indexable inserts'],
+        ['PR-19', 'V06', 'SES/26/504', '2026-11-03', 48000, 18, 'MCB distribution panels'],
+        ['PR-20', 'V06', 'SES/26/521', '2026-11-12', 37000, 18, 'Armoured copper cable'],
+        ['PR-21', 'V06', 'SES/26/540', '2026-11-18', 29500, 18, 'Contactor relays 24V'],
+        ['PR-22', 'V07', 'SGL/26/851', '2026-11-05', 45000, 18, 'Inter-city line-haul'],
+        ['PR-23', 'V07', 'SGL/26/884', '2026-11-14', 120000, 18, 'Line-haul freight Mumbai-Pune (full truck)'],
+        ['PR-24', 'V08', 'SRG/26/312', '2026-11-07', 34000, 18, 'Last-mile city dispatch'],
+        ['PR-25', 'V09', 'ZPI/26/901', '2026-11-04', 76000, 18, 'HDPE moulded trays'],
+        ['PR-26', 'V09', 'ZPI/26/918', '2026-11-13', 53000, 18, 'Nylon spacer bushes'],
+        ['PR-27', 'V09', 'ZPI/26/936', '2026-11-21', 64000, 18, 'ABS protective caps'],
+        ['PR-28', 'V10', 'MPB/26/602', '2026-11-06', 33000, 12, 'Kraft liner rolls'],
+        ['PR-29', 'V10', 'MPB/26/618', '2026-11-15', 47000, 12, 'Duplex board sheets'],
+        ['PR-30', 'V10', 'MPB/26/631', '2026-11-22', 26000, 12, 'VCI anti-rust paper'],
+        ['PR-31', 'V12', 'OOS/26/108', '2026-11-08', 18000, 18, 'Printer toner & paper'],
+        ['PR-32', 'V12', 'OOS/26/124', '2026-11-18', 15000, 18, 'Barcode thermal labels']
+      ];
+
+      const PURCHASE_REGISTER = [
+        ...EXACT_SEEDS.map(([id, vendorId, invNo, date, taxable, rate, desc]) => ({
+          id, vendorId, invNo, date, taxable, rate, itc: Math.round(taxable * rate / 100), desc, category: 'goods'
+        })),
+        // Rounding tolerance items (2)
+        { id: 'PR-33', vendorId: 'V01', invNo: 'AIF/26/481', date: '2026-11-25', taxable: 31200, rate: 18, itc: 5617.40, desc: 'Precision circlips lot', category: 'goods' },
+        { id: 'PR-34', vendorId: 'V09', invNo: 'ZPI/26/952', date: '2026-11-26', taxable: 48500, rate: 18, itc: 8732.00, desc: 'Polycarbonate machine guards', category: 'goods' },
+        // Judgment items in PR (6)
+        { id: 'PR-35', vendorId: 'V04', invNo: 'NLC/26/1048', date: '2026-11-16', taxable: 80000, rate: 18, itc: 14400, desc: 'Machinery transport Chakan', category: 'services' },
+        { id: 'PR-36', vendorId: 'V05', invNo: 'VPT/26/263', date: '2026-11-22', taxable: 150000, rate: 18, itc: 27000, desc: 'Custom carbide dieset (HSN 8207)', category: 'goods' },
+        { id: 'PR-37', vendorId: 'V06', invNo: 'SES/26/569', date: '2026-11-25', taxable: 250000, rate: 18, itc: 45000, desc: '400A LT switchgear panel', category: 'goods' },
+        { id: 'PR-38', vendorId: 'V08', invNo: 'SRG/26/339', date: '2026-11-15', taxable: 120000, rate: 18, itc: 21600, desc: 'Dedicated last-mile fleet (Nov batch)', category: 'services' },
+        { id: 'PR-39', vendorId: 'V11', invNo: 'SRH/26/194', date: '2026-11-19', taxable: 40000, rate: 18, itc: 7200, desc: 'Client & team offsite lunch buffet', category: 'food_beverages' },
+        { id: 'PR-40', vendorId: 'V12', invNo: 'OOS/26/141', date: '2026-11-27', taxable: 70000, rate: 18, itc: 12600, desc: 'Ergonomic shop-floor chairs', category: 'goods' }
+      ];
+
+      const GSTR_2B = [
+        ...EXACT_SEEDS.map(([id, vendorId, invNo, date, taxable, rate]) => ({
+          id: '2B-' + id, vendorId, invNo, date, taxable, rate, itc: Math.round(taxable * rate / 100), docType: 'INV'
+        })),
+        // Rounding diffs within ±₹5
+        { id: '2B-PR-33', vendorId: 'V01', invNo: 'AIF/26/481', date: '2026-11-25', taxable: 31200, rate: 18, itc: 5616.00, docType: 'INV' },
+        { id: '2B-PR-34', vendorId: 'V09', invNo: 'ZPI/26/952', date: '2026-11-26', taxable: 48500, rate: 18, itc: 8730.00, docType: 'INV' },
+        // Trap 2: Transposed invoice number in 2B (1084 vs 1048)
+        { id: '2B-PR-35', vendorId: 'V04', invNo: 'NLC/26/1084', date: '2026-11-16', taxable: 80000, rate: 18, itc: 14400, docType: 'INV' },
+        // Trap 3: Tax rate mismatch (supplier filed 12%, PR booked 18%)
+        { id: '2B-PR-36', vendorId: 'V05', invNo: 'VPT/26/263', date: '2026-11-22', taxable: 150000, rate: 12, itc: 18000, docType: 'INV' },
+        // Note: PR-37 (V06) and PR-40 (V12) are missing from 2B (suppliers haven't filed GSTR-1)
+        // Trap 5: PR-38 (V08) IS in 2B under its own GSTIN, matching amount of PR-23 (V07)
+        { id: '2B-PR-38', vendorId: 'V08', invNo: 'SRG/26/339', date: '2026-11-15', taxable: 120000, rate: 18, itc: 21600, docType: 'INV' },
+        // Trap 7: Blocked credit 17(5) is matched in 2B
+        { id: '2B-PR-39', vendorId: 'V11', invNo: 'SRH/26/194', date: '2026-11-19', taxable: 40000, rate: 18, itc: 7200, docType: 'INV' },
+        // Trap 6: Unmatched Credit Note in 2B with no entry in PR
+        { id: '2B-CN-01', vendorId: 'V10', invNo: 'MPB/CN/26/089', date: '2026-11-24', taxable: -120000, rate: 12, itc: -14400, docType: 'CN' }
+      ];
+
+      // Pre-generated AI outputs (simulating real model output over the synthetic dataset)
+      const AI_OUTPUTS = {
+        '2B-CN-01': {
+          trap: 'Unmatched credit note',
+          confidence: 'Low',
+          recommendation: 'Hold',
+          reason: 'A ₹14,400 credit note appears in GSTR-2B with no purchase return in your register; confirm with stores before accepting an ITC reduction.',
+          itcAtStake: 14400,
+          claimIfAccept: -14400,
+          claimIfHold: 0,
+          claimIfReject: 0,
+          whatsapp: 'Hi Malabar Paper team, we see Credit Note MPB/CN/26/089 dated 24-Nov-2026 (ITC ₹14,400) in our GSTR-2B, but have no matching return recorded. Could you share the reference invoice or confirm if this was issued in error?'
+        },
+        'PR-37': {
+          trap: 'Missing from GSTR-2B',
+          confidence: 'High',
+          recommendation: 'Hold',
+          reason: 'Invoice SES/26/569 (₹45,000 ITC) is absent from GSTR-2B; claiming it before the supplier files risks GSTR-3B blockage and a DRC-01C notice with 18% interest.',
+          itcAtStake: 45000,
+          claimIfAccept: 45000,
+          claimIfHold: 0,
+          claimIfReject: 0,
+          whatsapp: 'Hi Sahyadri Electricals team, invoice SES/26/569 dated 25-Nov-2026 for ₹2,95,000 (GST ₹45,000) is not showing in our Nov GSTR-2B yet. Please upload it in GSTR-1/IFF so we can clear ITC before filing.'
+        },
+        'PR-38': {
+          trap: 'Suspected duplicate vendor',
+          confidence: 'Medium',
+          recommendation: 'Reject',
+          reason: 'Matches Shree Ganesh Logistics (SGL/26/884, ₹21,600 ITC) from the previous day with a near-identical vendor name and identical taxable value.',
+          itcAtStake: 21600,
+          claimIfAccept: 21600,
+          claimIfHold: 0,
+          claimIfReject: 0,
+          pairedWithId: 'PR-23',
+          whatsapp: null
+        },
+        'PR-35': {
+          trap: 'Transposed invoice number',
+          confidence: 'High',
+          recommendation: 'Accept',
+          reason: 'Vendor GSTIN, date (16-Nov), and ₹14,400 tax match GSTR-2B entry NLC/26/1084; digits 48/84 were transposed in your purchase register.',
+          itcAtStake: 14400,
+          claimIfAccept: 14400,
+          claimIfHold: 0,
+          claimIfReject: 0,
+          whatsapp: 'Hi Narmada Logistics team, quick check on our 16-Nov bill (₹80,000 + ₹14,400 GST): your GSTR-2B shows NLC/26/1084 while our copy reads NLC/26/1048. Please confirm NLC/26/1084 is final so we update our register.'
+        },
+        'PR-40': {
+          trap: 'Missing from GSTR-2B',
+          confidence: 'High',
+          recommendation: 'Hold',
+          reason: 'Invoice OOS/26/141 (₹12,600 ITC) is not in GSTR-2B yet; hold ITC in IMS until Orion Office Supplies files GSTR-1.',
+          itcAtStake: 12600,
+          claimIfAccept: 12600,
+          claimIfHold: 0,
+          claimIfReject: 0,
+          whatsapp: 'Hi Orion Office Supplies team, invoice OOS/26/141 dated 27-Nov-2026 (₹70,000 + ₹12,600 GST) is missing from our Nov GSTR-2B. Could you confirm when GSTR-1 will be filed?'
+        },
+        'PR-36': {
+          trap: 'Tax rate mismatch (18% vs 12%)',
+          confidence: 'Medium',
+          recommendation: 'Hold',
+          reason: 'Your register booked 18% GST (₹27,000) while supplier filed 12% (₹18,000) in GSTR-2B, putting ₹9,000 ITC at risk pending a debit note or rate clarification.',
+          itcAtStake: 9000,
+          claimIfAccept: 18000,
+          claimIfHold: 0,
+          claimIfReject: 0,
+          whatsapp: 'Hi Vindhya Precision team, for invoice VPT/26/263 (₹1,50,000 taxable), our copy shows 18% GST (₹27,000) while GSTR-2B reflects 12% (₹18,000). Please confirm the HSN 8207 rate or issue a debit note for the ₹9,000 difference.'
+        },
+        'PR-39': {
+          trap: 'Blocked credit u/s 17(5)',
+          confidence: 'High',
+          recommendation: 'Reject',
+          reason: 'Food and catering services from Spice Route Hospitality are blocked credit under Section 17(5) and ineligible for ITC even though matched in GSTR-2B.',
+          itcAtStake: 7200,
+          claimIfAccept: 7200,
+          claimIfHold: 0,
+          claimIfReject: 0,
+          whatsapp: null
+        }
+      };
+
+      // --- 2. Deterministic Reconciliation Engine ---
+      const ROUNDING_TOLERANCE = 5;
+      const vendorById = Object.fromEntries(VENDORS.map(v => [v.id, v]));
+
+      function digitsSwapMatch(a, b) {
+        if (a.length !== b.length || a === b) return false;
+        const diffs = [];
+        for (let i = 0; i < a.length; i++) {
+          if (a[i] !== b[i]) diffs.push(i);
+        }
+        return diffs.length === 2 && diffs[1] - diffs[0] === 1 && a[diffs[0]] === b[diffs[1]] && a[diffs[1]] === b[diffs[0]];
+      }
+
+      function normalizeName(name) {
+        return name.toLowerCase().replace(/\b(pvt|ltd|llp|corp|india)\b/g, '').replace(/[^a-z]/g, '');
+      }
+
+      function levenshtein(a, b) {
+        const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+        for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+        for (let i = 1; i <= a.length; i++) {
+          for (let j = 1; j <= b.length; j++) {
+            dp[i][j] = a[i - 1] === b[j - 1]
+              ? dp[i - 1][j - 1]
+              : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+          }
+        }
+        return dp[a.length][b.length];
+      }
+
+      function reconcile(prList, twoBList, aiMap) {
+        const autoExact = [];
+        const autoRounding = [];
+        const judgment = [];
+        const matchedTwoBIds = new Set();
+
+        for (const pr of prList) {
+          const vendor = vendorById[pr.vendorId];
+
+          // Blocked credit category check (Trap 7) runs before exact match
+          if (pr.category === 'food_beverages') {
+            const tb = twoBList.find(x => x.vendorId === pr.vendorId && x.invNo === pr.invNo);
+            if (tb) matchedTwoBIds.add(tb.id);
+            judgment.push({ key: pr.id, pr, twoB: tb || null, vendor, ai: aiMap[pr.id] });
+            continue;
+          }
+
+          // Duplicate heuristic across similar vendor names + identical taxable amount within 3 days (Trap 5)
+          const dupAnchor = prList.find(other =>
+            other.id !== pr.id &&
+            other.id < pr.id &&
+            other.taxable === pr.taxable &&
+            Math.abs(new Date(other.date) - new Date(pr.date)) <= 3 * 86400000 &&
+            levenshtein(normalizeName(vendorById[other.vendorId].name), normalizeName(vendor.name)) <= 4
+          );
+          if (dupAnchor) {
+            const tb = twoBList.find(x => x.vendorId === pr.vendorId && x.invNo === pr.invNo);
+            if (tb) matchedTwoBIds.add(tb.id);
+            judgment.push({ key: pr.id, pr, twoB: tb || null, vendor, anchorPr: dupAnchor, anchorVendor: vendorById[dupAnchor.vendorId], ai: aiMap[pr.id] });
+            continue;
+          }
+
+          const exactSameInv = twoBList.find(x => x.vendorId === pr.vendorId && x.invNo === pr.invNo && x.docType === 'INV');
+          if (exactSameInv) {
+            matchedTwoBIds.add(exactSameInv.id);
+            const itcDiff = Math.abs(pr.itc - exactSameInv.itc);
+            if (itcDiff === 0 && pr.rate === exactSameInv.rate) {
+              autoExact.push({ pr, twoB: exactSameInv, vendor });
+            } else if (itcDiff <= ROUNDING_TOLERANCE && pr.rate === exactSameInv.rate) {
+              autoRounding.push({ pr, twoB: exactSameInv, vendor, diff: +(pr.itc - exactSameInv.itc).toFixed(2) });
+            } else {
+              judgment.push({ key: pr.id, pr, twoB: exactSameInv, vendor, ai: aiMap[pr.id] });
+            }
+            continue;
+          }
+
+          // Transposed invoice number fuzzy check
+          const transposed = twoBList.find(x =>
+            !matchedTwoBIds.has(x.id) &&
+            x.vendorId === pr.vendorId &&
+            x.taxable === pr.taxable &&
+            digitsSwapMatch(pr.invNo, x.invNo)
+          );
+          if (transposed) matchedTwoBIds.add(transposed.id);
+          judgment.push({ key: pr.id, pr, twoB: transposed || null, vendor, ai: aiMap[pr.id] });
+        }
+
+        // Unmatched 2B records (e.g. Credit Note with no purchase return)
+        for (const tb of twoBList) {
+          if (!matchedTwoBIds.has(tb.id)) {
+            judgment.push({ key: tb.id, pr: null, twoB: tb, vendor: vendorById[tb.vendorId], ai: aiMap[tb.id] });
+          }
+        }
+
+        // Sort: Low confidence pinned first, then descending ITC at stake
+        judgment.sort((a, b) => {
+          const pinA = a.ai.confidence === 'Low' ? 0 : 1;
+          const pinB = b.ai.confidence === 'Low' ? 0 : 1;
+          if (pinA !== pinB) return pinA - pinB;
+          return b.ai.itcAtStake - a.ai.itcAtStake;
+        });
+
+        return { autoExact, autoRounding, judgment };
+      }
+
+      const RECON = reconcile(PURCHASE_REGISTER, GSTR_2B, AI_OUTPUTS);
+
+      // --- 3. Application State ---
+      const state = {
+        screen: 'overview', // 'overview' | 'queue' | 'signoff'
+        showAutoDetails: false,
+        decisions: {}, // key -> { choice: 'Accept'|'Reject'|'Hold', override: boolean, note: string, timestamp: string }
+        pendingOverride: {}, // key -> { choice: 'Accept'|'Reject'|'Hold', draftNote: string, error: string }
+        auditLog: [], // chronological entries
+        filed: false
+      };
+
+      // --- 4. Formatting & Helpers ---
+      const inrFmt = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
+      function fmtINR(val) {
+        const sign = val < 0 ? '-' : '';
+        return `${sign}₹${inrFmt.format(Math.abs(val))}`;
+      }
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function announce(text) {
+        const el = document.getElementById('live-announcer');
+        el.textContent = '';
+        requestAnimationFrame(() => { el.textContent = text; });
+      }
+
+      function getSummary() {
+        const autoItc =
+          RECON.autoExact.reduce((s, x) => s + x.twoB.itc, 0) +
+          RECON.autoRounding.reduce((s, x) => s + x.twoB.itc, 0);
+
+        let unresolvedRisk = 0;
+        let unresolvedCount = 0;
+        let judgmentClaimable = 0;
+        let heldItc = 0;
+        let rejectedItc = 0;
+        let overrideCount = 0;
+
+        for (const item of RECON.judgment) {
+          const dec = state.decisions[item.key];
+          if (!dec) {
+            unresolvedCount++;
+            unresolvedRisk += item.ai.itcAtStake;
+          } else {
+            if (dec.override) overrideCount++;
+            if (dec.choice === 'Accept') judgmentClaimable += item.ai.claimIfAccept;
+            else if (dec.choice === 'Hold') heldItc += item.ai.itcAtStake;
+            else if (dec.choice === 'Reject') rejectedItc += item.ai.itcAtStake;
+          }
+        }
+
+        const totalBookItc = PURCHASE_REGISTER.reduce((s, x) => s + x.itc, 0);
+        const total2BItc = GSTR_2B.reduce((s, x) => s + x.itc, 0);
+
+        return {
+          totalInvoices: PURCHASE_REGISTER.length,
+          vendorCount: VENDORS.length,
+          autoExactCount: RECON.autoExact.length,
+          autoRoundingCount: RECON.autoRounding.length,
+          autoCount: RECON.autoExact.length + RECON.autoRounding.length,
+          autoItc: Math.round(autoItc),
+          judgmentCount: RECON.judgment.length,
+          unresolvedCount,
+          resolvedCount: RECON.judgment.length - unresolvedCount,
+          unresolvedRisk,
+          claimableItc: Math.round(autoItc + judgmentClaimable),
+          heldItc,
+          rejectedItc,
+          overrideCount,
+          totalBookItc: Math.round(totalBookItc),
+          total2BItc: Math.round(total2BItc)
+        };
+      }
+
+      function confidenceChip(band) {
+        if (band === 'Low') return '<span class="chip tone-red">○ Low confidence</span>';
+        if (band === 'Medium') return '<span class="chip tone-amber">◐ Medium confidence</span>';
+        return '<span class="chip tone-green">● High confidence</span>';
+      }
+
+      function decisionChip(choice, isOverride) {
+        const cls = choice === 'Accept' ? 'tone-green' : choice === 'Hold' ? 'tone-amber' : 'tone-red';
+        const icon = choice === 'Accept' ? '✓' : choice === 'Hold' ? '⏸' : '✕';
+        const ov = isOverride ? ' · Override' : '';
+        return `<span class="chip ${cls}">${icon} ${esc(choice)}${ov}</span>`;
+      }
+
+      // --- 5. Rendering ---
+      function renderChrome() {
+        const sum = getSummary();
+        document.getElementById('header-itc-risk').textContent = fmtINR(sum.unresolvedRisk);
+        document.getElementById('step-pending-count').textContent = sum.unresolvedCount > 0 ? `${sum.unresolvedCount} left` : 'All done';
+        document.getElementById('audit-count').textContent = String(state.auditLog.length);
+
+        document.querySelectorAll('.step-btn').forEach(btn => {
+          if (btn.dataset.screen === state.screen) {
+            btn.setAttribute('aria-current', 'step');
+          } else {
+            btn.removeAttribute('aria-current');
+          }
+        });
+      }
+
+      function renderOverview(sum) {
+        const rows = [
+          ['Exact matches (PR &amp; GSTR-2B)', sum.autoExactCount, fmtINR(RECON.autoExact.reduce((s, x) => s + x.twoB.itc, 0)), 'Auto-accepted'],
+          ['Rounding tolerance (≤ ₹5 diff)', sum.autoRoundingCount, fmtINR(RECON.autoRounding.reduce((s, x) => s + x.twoB.itc, 0)), 'Auto-accepted'],
+          ['Missing in GSTR-2B (vendor unfiled)', 2, fmtINR(57600), 'Needs judgment'],
+          ['Suspected duplicate across spellings', 1, fmtINR(21600), 'Needs judgment'],
+          ['Transposed invoice number', 1, fmtINR(14400), 'Needs judgment'],
+          ['Unmatched credit note in 2B', 1, fmtINR(14400), 'Needs judgment (Low confidence)'],
+          ['Tax rate mismatch (18% vs 12%)', 1, fmtINR(9000), 'Needs judgment'],
+          ['Blocked credit u/s 17(5)', 1, fmtINR(7200), 'Needs judgment']
+        ];
+
+        return `
+          <div class="page-head">
+            <div>
+              <h1>November 2026 Pre-file Overview</h1>
+              <p class="subtitle">Reconciling ${sum.totalInvoices} purchase invoices across ${sum.vendorCount} vendors against IMS / GSTR-2B before GSTR-3B filing.</p>
+            </div>
+            <button type="button" class="btn btn-primary" data-nav="queue">
+              ${sum.unresolvedCount > 0 ? `Review ${sum.unresolvedCount} judgment items →` : 'Open review queue →'}
+            </button>
+          </div>
+
+          <section aria-label="Monthly reconciliation summary" class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-label">Auto-resolved</div>
+              <div class="stat-val num">${sum.autoCount} <span style="font-size:1rem;font-weight:500;color:var(--ink-muted)">of ${sum.totalInvoices}</span></div>
+              <div class="stat-sub">${sum.autoExactCount} exact + ${sum.autoRoundingCount} within ₹5 rounding (${fmtINR(sum.autoItc)} ITC)</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Needs human judgment</div>
+              <div class="stat-val num">${sum.unresolvedCount} <span style="font-size:1rem;font-weight:500;color:var(--ink-muted)">of ${sum.judgmentCount}</span></div>
+              <div class="stat-sub">${sum.resolvedCount} resolved · ${sum.overrideCount} AI override${sum.overrideCount === 1 ? '' : 's'}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Unresolved ITC at risk</div>
+              <div class="stat-val num">${fmtINR(sum.unresolvedRisk)}</div>
+              <div class="stat-sub">Sign-off unlocks once every item is decided</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Book vs GSTR-2B ITC</div>
+              <div class="stat-val num">${fmtINR(sum.totalBookItc)}</div>
+              <div class="stat-sub">GSTR-2B total: ${fmtINR(sum.total2BItc)} (net incl. CN)</div>
+            </div>
+          </section>
+
+          <div class="table-wrap">
+            <table>
+              <caption>Reconciliation buckets for November 2026</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Category</th>
+                  <th scope="col" class="td-num">Items</th>
+                  <th scope="col" class="td-num">ITC amount / at stake</th>
+                  <th scope="col">Handling</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(([cat, cnt, amt, status]) => `
+                  <tr>
+                    <td>${cat}</td>
+                    <td class="td-num">${cnt}</td>
+                    <td class="td-num">${amt}</td>
+                    <td>${status}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="notice">
+            <strong>Filing guardrail:</strong> Practitioners report a GSTR-3B Zero-Mismatch block since April 2026 when claimed ITC exceeds GSTR-2B, and DRC-01C mismatch notices carry a 7-day reply window plus 18% interest on excess claims. Pre-file Check clears exact matches automatically and isolates only the ${sum.judgmentCount} exceptions requiring your call.
+          </div>
+        `;
+      }
+
+      function renderMatchedBanner(sum) {
+        const roundingRows = RECON.autoRounding.map(x =>
+          `<tr><td>${esc(x.vendor.name)}</td><td class="mono">${esc(x.pr.invNo)}</td><td class="td-num">${fmtINR(x.pr.itc)}</td><td class="td-num">${fmtINR(x.twoB.itc)}</td><td>Diff ${fmtINR(x.diff)} (auto-accepted)</td></tr>`
+        ).join('');
+
+        return `
+          <div class="matched-banner">
+            <div class="matched-banner-head">
+              <div class="matched-banner-title">
+                <span class="chip tone-green">✓ Auto-resolved</span>
+                <span>${sum.autoCount} matched, nothing to do</span>
+                <span style="color:var(--ink-muted);font-weight:400;font-size:0.9rem;">(${sum.autoExactCount} exact + ${sum.autoRoundingCount} rounding within ₹5 · ${fmtINR(sum.autoItc)} ITC)</span>
+              </div>
+              <button type="button" class="btn btn-sm" id="toggle-auto-btn" aria-expanded="${state.showAutoDetails}">
+                ${state.showAutoDetails ? 'Hide details' : 'Show details'}
+              </button>
+            </div>
+            ${state.showAutoDetails ? `
+              <div class="table-wrap" style="margin-top:0.85rem;">
+                <table>
+                  <caption>Auto-accepted rounding items &amp; ${sum.autoExactCount} exact matches</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Vendor</th>
+                      <th scope="col">Invoice #</th>
+                      <th scope="col" class="td-num">Book ITC</th>
+                      <th scope="col" class="td-num">GSTR-2B ITC</th>
+                      <th scope="col">Rule</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${roundingRows}
+                    <tr>
+                      <td colspan="4"><strong>${sum.autoExactCount} exact matches</strong> across 10 vendors (GSTIN, invoice #, date, rate, and tax match identically)</td>
+                      <td>Exact match</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      function renderJudgmentCard(item) {
+        const { key, pr, twoB, vendor, anchorPr, anchorVendor, ai } = item;
+        const dec = state.decisions[key];
+        const pend = state.pendingOverride[key];
+        const isLow = ai.confidence === 'Low';
+
+        const classes = ['j-card'];
+        if (isLow) classes.push('is-low');
+        if (dec) classes.push('is-resolved');
+
+        const titleInv = pr ? pr.invNo : twoB.invNo;
+
+        return `
+          <li class="${classes.join(' ')}" id="card-${esc(key)}">
+            <div class="j-head">
+              <div class="j-head-left">
+                <div class="j-meta-row">
+                  <span class="vendor-chip">
+                    <span class="vendor-chip-name">${esc(vendor.name)}</span>
+                    <span class="vendor-chip-gstin">${esc(vendor.gstin)}</span>
+                  </span>
+                  <span class="chip">${esc(ai.trap)}</span>
+                  ${isLow ? '<span class="chip tone-red">Pinned: needs human check</span>' : ''}
+                  ${dec ? decisionChip(dec.choice, dec.override) : ''}
+                </div>
+                <div class="j-title">Invoice <span class="mono">${esc(titleInv)}</span></div>
+              </div>
+              <div class="j-stake">
+                <div class="j-stake-label">ITC at stake</div>
+                <div class="j-stake-val num">${fmtINR(ai.itcAtStake)}</div>
+              </div>
+            </div>
+
+            <div class="compare-grid">
+              <div class="compare-box">
+                <div class="compare-box-title">Purchase Register (Books)</div>
+                ${pr ? `
+                  <div class="compare-kv"><span>Invoice #</span><strong class="mono">${esc(pr.invNo)}</strong></div>
+                  <div class="compare-kv"><span>Date</span><span class="num">${esc(pr.date)}</span></div>
+                  <div class="compare-kv"><span>Taxable / Rate</span><span class="num">${fmtINR(pr.taxable)} @ ${pr.rate}%</span></div>
+                  <div class="compare-kv"><span>Booked ITC</span><strong class="num">${fmtINR(pr.itc)}</strong></div>
+                  <div style="margin-top:0.25rem;color:var(--ink-muted);font-size:0.82rem;">${esc(pr.desc)}</div>
+                ` : `<div style="color:var(--red-ink);font-weight:600;">Not found in Purchase Register</div>`}
+              </div>
+
+              <div class="compare-box">
+                <div class="compare-box-title">${anchorPr ? 'Suspected Duplicate Reference' : 'IMS / GSTR-2B'}</div>
+                ${anchorPr ? `
+                  <div class="compare-kv"><span>Other Vendor</span><strong>${esc(anchorVendor.name)}</strong></div>
+                  <div class="compare-kv"><span>Other GSTIN</span><span class="mono">${esc(anchorVendor.gstin)}</span></div>
+                  <div class="compare-kv"><span>Invoice # / Date</span><span class="mono">${esc(anchorPr.invNo)}</span></div>
+                  <div class="compare-kv"><span>Taxable / ITC</span><strong class="num">${fmtINR(anchorPr.taxable)} / ${fmtINR(anchorPr.itc)}</strong></div>
+                  <div style="margin-top:0.25rem;color:var(--ink-muted);font-size:0.82rem;">${esc(anchorPr.desc)} (both entries present in 2B under separate GSTINs)</div>
+                ` : twoB ? `
+                  <div class="compare-kv"><span>2B Document #</span><strong class="mono">${esc(twoB.invNo)} (${esc(twoB.docType)})</strong></div>
+                  <div class="compare-kv"><span>Date</span><span class="num">${esc(twoB.date)}</span></div>
+                  <div class="compare-kv"><span>Taxable / Rate</span><span class="num">${fmtINR(twoB.taxable)} @ ${twoB.rate}%</span></div>
+                  <div class="compare-kv"><span>2B ITC</span><strong class="num">${fmtINR(twoB.itc)}</strong></div>
+                ` : `<div style="color:var(--amber-ink);font-weight:600;">Not yet filed in GSTR-2B</div>`}
+              </div>
+            </div>
+
+            <div class="ai-box">
+              <div class="ai-box-top">
+                <strong>AI suggests: ${esc(ai.recommendation)}</strong>
+                ${confidenceChip(ai.confidence)}
+              </div>
+              <p class="ai-reason">${esc(ai.reason)}</p>
+            </div>
+
+            <div class="action-bar">
+              <div class="decision-group" role="group" aria-label="Decision for ${esc(titleInv)}">
+                ${['Accept', 'Hold', 'Reject'].map(choice => {
+                  const pressed = dec && dec.choice === choice;
+                  const isRec = choice === ai.recommendation;
+                  const cls = `dec-btn dec-${choice.toLowerCase()}`;
+                  return `
+                    <button type="button" class="${cls}" data-decide="${esc(key)}" data-choice="${choice}" aria-pressed="${pressed ? 'true' : 'false'}">
+                      ${choice}${isRec ? ' (AI)' : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              ${dec ? `
+                <div style="font-size:0.84rem;color:var(--ink-muted);">
+                  Saved ${esc(dec.timestamp)}${dec.note ? ` · Note: "${esc(dec.note)}"` : ''}
+                </div>
+              ` : `<div style="font-size:0.84rem;color:var(--ink-muted);">Choose Accept, Hold, or Reject to resolve</div>`}
+            </div>
+
+            ${pend ? `
+              <div class="override-panel" id="override-${esc(key)}">
+                <label for="note-${esc(key)}">Override note required (AI recommended ${esc(ai.recommendation)}, you chose ${esc(pend.choice)})</label>
+                <div class="override-hint">Briefly record why you are overriding the AI recommendation; this is logged in the audit trail.</div>
+                <div class="override-row">
+                  <input
+                    id="note-${esc(key)}"
+                    type="text"
+                    class="input-text"
+                    value="${esc(pend.draftNote || '')}"
+                    placeholder="e.g., Distinct GSTINs — separate freight legs"
+                    aria-invalid="${pend.error ? 'true' : 'false'}"
+                    ${pend.error ? `aria-describedby="err-${esc(key)}"` : ''}
+                  >
+                  <button type="button" class="btn btn-primary btn-sm" data-confirm-override="${esc(key)}">Confirm override</button>
+                  <button type="button" class="btn btn-sm" data-cancel-override="${esc(key)}">Cancel</button>
+                </div>
+                ${pend.error ? `<div id="err-${esc(key)}" class="error-msg">${esc(pend.error)}</div>` : ''}
+              </div>
+            ` : ''}
+
+            ${ai.whatsapp ? `
+              <div class="chase-box">
+                <div class="chase-head">
+                  <span class="chase-label">WhatsApp vendor chase draft</span>
+                  <button type="button" class="btn btn-sm" data-copy-msg="${esc(key)}">Copy message</button>
+                </div>
+                <div class="chase-msg" id="msg-${esc(key)}">${esc(ai.whatsapp)}</div>
+              </div>
+            ` : ''}
+          </li>
+        `;
+      }
+
+      function renderQueue(sum) {
+        return `
+          <div class="page-head">
+            <div>
+              <h1>Review Queue</h1>
+              <p class="subtitle">Low-confidence items are pinned first, followed by highest ITC at stake. Clicking an option different from the AI suggestion requires a short override note.</p>
+            </div>
+            <button type="button" class="btn" data-nav="overview">← Overview</button>
+          </div>
+
+          ${renderMatchedBanner(sum)}
+
+          <ol class="queue-list">
+            ${RECON.judgment.map(renderJudgmentCard).join('')}
+          </ol>
+
+          <div class="queue-footer">
+            <div>
+              <strong>${sum.resolvedCount} of ${sum.judgmentCount} judgment items resolved</strong>
+              <div style="font-size:0.86rem;color:var(--ink-muted);">
+                ${sum.unresolvedCount === 0
+                  ? 'All judgment items are resolved. Ready for final pre-file sign-off.'
+                  : `${sum.unresolvedCount} item${sum.unresolvedCount === 1 ? '' : 's'} remaining (${fmtINR(sum.unresolvedRisk)} ITC at risk) before sign-off unlocks.`}
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" data-nav="signoff" ${sum.unresolvedCount > 0 ? 'disabled aria-disabled="true"' : ''}>
+              Proceed to pre-file sign-off →
+            </button>
+          </div>
+        `;
+      }
+
+      function renderAuditTableHtml() {
+        if (state.auditLog.length === 0) {
+          return '<p style="color:var(--ink-muted);">No decisions recorded yet. Resolve items in the Review Queue to populate the audit trail.</p>';
+        }
+        return `
+          <div class="table-wrap">
+            <table>
+              <caption>Audit trail (${state.auditLog.length} recorded decision${state.auditLog.length === 1 ? '' : 's'})</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Time</th>
+                  <th scope="col">Invoice &amp; Vendor</th>
+                  <th scope="col">AI Rec</th>
+                  <th scope="col">Confidence</th>
+                  <th scope="col">Human Decision</th>
+                  <th scope="col">Override</th>
+                  <th scope="col">Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.auditLog.map(row => `
+                  <tr>
+                    <td class="num" style="white-space:nowrap;">${esc(row.timestamp)}</td>
+                    <td><span class="mono">${esc(row.invoice)}</span><br><span style="color:var(--ink-muted);font-size:0.82rem;">${esc(row.vendor)}</span></td>
+                    <td>${esc(row.aiRec)}</td>
+                    <td>${esc(row.confidence)}</td>
+                    <td><strong>${esc(row.humanDecision)}</strong></td>
+                    <td>${row.override ? '<span class="chip tone-amber">Yes</span>' : 'No'}</td>
+                    <td>${row.note ? esc(row.note) : '<span style="color:var(--ink-muted)">—</span>'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function renderSignoff(sum) {
+        if (sum.unresolvedCount > 0) {
+          return `
+            <div class="page-head">
+              <div>
+                <h1>Pre-file Sign-off</h1>
+                <p class="subtitle">Final filing gate before submitting IMS actions and GSTR-3B.</p>
+              </div>
+            </div>
+            <div class="card">
+              <h2>Sign-off locked</h2>
+              <p style="margin-top:0.5rem;">${sum.unresolvedCount} judgment item${sum.unresolvedCount === 1 ? '' : 's'} (${fmtINR(sum.unresolvedRisk)} ITC at risk) remain unresolved. Every judgment item must have an explicit Accept, Hold, or Reject decision before filing.</p>
+              <div style="margin-top:1rem;">
+                <button type="button" class="btn btn-primary" data-nav="queue">Back to review queue →</button>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="page-head">
+            <div>
+              <h1>Pre-file Sign-off</h1>
+              <p class="subtitle">All ${sum.judgmentCount} judgment items resolved. Verify your final GSTR-3B ITC position and audit trail below.</p>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <button type="button" class="btn" data-nav="queue">← Review queue</button>
+              <button type="button" class="btn" id="export-csv-inline-btn">Export audit CSV</button>
+              <button type="button" class="btn btn-primary" id="ready-to-file-btn">Ready to file (Simulated) →</button>
+            </div>
+          </div>
+
+          <section aria-label="Final ITC totals" class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-label">Safe ITC to claim in GSTR-3B</div>
+              <div class="stat-val num" style="color:var(--green-ink);">${fmtINR(sum.claimableItc)}</div>
+              <div class="stat-sub">Auto-resolved + accepted judgment items</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">ITC kept on Hold (IMS)</div>
+              <div class="stat-val num" style="color:var(--amber-ink);">${fmtINR(sum.heldItc)}</div>
+              <div class="stat-sub">Deferred pending vendor filing / clarification</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">ITC Rejected / Ineligible</div>
+              <div class="stat-val num" style="color:var(--red-ink);">${fmtINR(sum.rejectedItc)}</div>
+              <div class="stat-sub">Excluded from GSTR-3B (incl. Sec 17(5))</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Human AI overrides</div>
+              <div class="stat-val num">${sum.overrideCount}</div>
+              <div class="stat-sub">Unresolved ITC at risk: ${fmtINR(sum.unresolvedRisk)}</div>
+            </div>
+          </section>
+
+          <section aria-label="Decision audit log" class="section-gap">
+            ${renderAuditTableHtml()}
+          </section>
+        `;
+      }
+
+      function render() {
+        const sum = getSummary();
+        renderChrome();
+        const main = document.getElementById('main-content');
+        if (state.screen === 'overview') main.innerHTML = renderOverview(sum);
+        else if (state.screen === 'queue') main.innerHTML = renderQueue(sum);
+        else main.innerHTML = renderSignoff(sum);
+      }
+
+      // --- 6. Actions & Event Handling ---
+      function recordDecision(key, choice, note) {
+        const item = RECON.judgment.find(x => x.key === key);
+        const override = choice !== item.ai.recommendation;
+        const ts = new Date().toLocaleTimeString('en-IN', { hour12: false });
+        const inv = item.pr ? item.pr.invNo : item.twoB.invNo;
+
+        state.decisions[key] = { choice, override, note, timestamp: ts };
+        delete state.pendingOverride[key];
+
+        state.auditLog.push({
+          timestamp: new Date().toISOString().slice(0, 19).replace('T', ' '),
+          invoice: inv,
+          vendor: item.vendor.name,
+          aiRec: item.ai.recommendation,
+          confidence: item.ai.confidence,
+          humanDecision: choice,
+          override,
+          note: note || ''
+        });
+
+        announce(`${inv} marked ${choice}${override ? ' with override note' : ''}.`);
+        render();
+      }
+
+      function exportAuditCsv() {
+        const headers = ['Timestamp', 'Invoice', 'Vendor', 'AI Recommendation', 'Confidence Band', 'Human Decision', 'Override', 'Note'];
+        const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const lines = [
+          headers.map(csvCell).join(','),
+          ...state.auditLog.map(r => [
+            r.timestamp, r.invoice, r.vendor, r.aiRec, r.confidence, r.humanDecision, r.override ? 'Yes' : 'No', r.note
+          ].map(csvCell).join(','))
+        ];
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'gst-prefile-audit-nov-2026.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        announce('Audit log CSV exported.');
+      }
+
+      function navigate(screen) {
+        state.screen = screen;
+        render();
+        document.getElementById('main-content').focus();
+      }
+
+      document.addEventListener('click', (e) => {
+        const stepBtn = e.target.closest('[data-screen]');
+        if (stepBtn) { navigate(stepBtn.dataset.screen); return; }
+
+        const navBtn = e.target.closest('[data-nav]');
+        if (navBtn && !navBtn.disabled) { navigate(navBtn.dataset.nav); return; }
+
+        if (e.target.id === 'toggle-auto-btn') {
+          state.showAutoDetails = !state.showAutoDetails;
+          render();
+          return;
+        }
+
+        const decideBtn = e.target.closest('[data-decide]');
+        if (decideBtn) {
+          const key = decideBtn.dataset.decide;
+          const choice = decideBtn.dataset.choice;
+          const item = RECON.judgment.find(x => x.key === key);
+          if (choice === item.ai.recommendation) {
+            recordDecision(key, choice, '');
+          } else {
+            state.pendingOverride[key] = { choice, draftNote: '', error: '' };
+            render();
+            const input = document.getElementById(`note-${key}`);
+            if (input) input.focus();
+          }
+          return;
+        }
+
+        const confirmBtn = e.target.closest('[data-confirm-override]');
+        if (confirmBtn) {
+          const key = confirmBtn.dataset.confirmOverride;
+          const input = document.getElementById(`note-${key}`);
+          const note = (input ? input.value : '').trim();
+          if (!note) {
+            state.pendingOverride[key].draftNote = '';
+            state.pendingOverride[key].error = 'Please enter a short reason before confirming an AI override.';
+            render();
+            document.getElementById(`note-${key}`).focus();
+            return;
+          }
+          recordDecision(key, state.pendingOverride[key].choice, note);
+          return;
+        }
+
+        const cancelBtn = e.target.closest('[data-cancel-override]');
+        if (cancelBtn) {
+          delete state.pendingOverride[cancelBtn.dataset.cancelOverride];
+          render();
+          return;
+        }
+
+        const copyBtn = e.target.closest('[data-copy-msg]');
+        if (copyBtn) {
+          const key = copyBtn.dataset.copyMsg;
+          const text = AI_OUTPUTS[key].whatsapp;
+          const finish = () => {
+            copyBtn.textContent = 'Copied ✓';
+            announce('WhatsApp vendor message copied to clipboard.');
+            setTimeout(() => { copyBtn.textContent = 'Copy message'; }, 1800);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(finish).catch(finish);
+          } else {
+            finish();
+          }
+          return;
+        }
+
+        if (e.target.id === 'export-csv-inline-btn' || e.target.id === 'export-csv-modal-btn') {
+          exportAuditCsv();
+          return;
+        }
+
+        if (e.target.id === 'ready-to-file-btn') {
+          const sum = getSummary();
+          state.filed = true;
+          document.getElementById('file-dialog-body').innerHTML = `
+            <p><span class="chip tone-green">✓ Simulated filing ready</span></p>
+            <p style="margin-top:0.75rem;">This prototype simulates submission to the GST portal (no live GSTN API call is made).</p>
+            <div class="compare-grid" style="margin-top:1rem;">
+              <div class="compare-box">
+                <div class="compare-box-title">Filing Summary</div>
+                <div class="compare-kv"><span>Period</span><strong>Nov 2026</strong></div>
+                <div class="compare-kv"><span>GSTIN</span><span class="mono">27AABCM4821K1Z9</span></div>
+                <div class="compare-kv"><span>GSTR-3B ITC Claimed</span><strong class="num">${fmtINR(sum.claimableItc)}</strong></div>
+              </div>
+              <div class="compare-box">
+                <div class="compare-box-title">IMS &amp; Audit</div>
+                <div class="compare-kv"><span>Held for next cycle</span><span class="num">${fmtINR(sum.heldItc)}</span></div>
+                <div class="compare-kv"><span>Rejected / Blocked</span><span class="num">${fmtINR(sum.rejectedItc)}</span></div>
+                <div class="compare-kv"><span>AI Overrides Logged</span><strong class="num">${sum.overrideCount}</strong></div>
+              </div>
+            </div>
+          `;
+          document.getElementById('file-dialog').showModal();
+          return;
+        }
+
+        if (e.target.id === 'open-audit-btn') {
+          document.getElementById('audit-dialog-body').innerHTML = renderAuditTableHtml();
+          document.getElementById('audit-dialog').showModal();
+          return;
+        }
+
+        if (e.target.id === 'close-audit-btn' || e.target.id === 'close-audit-foot-btn') {
+          document.getElementById('audit-dialog').close();
+          return;
+        }
+
+        if (e.target.id === 'close-file-btn' || e.target.id === 'close-file-foot-btn') {
+          document.getElementById('file-dialog').close();
+          return;
+        }
+
+        if (e.target.id === 'reset-demo-btn') {
+          state.decisions = {};
+          state.pendingOverride = {};
+          state.auditLog = [];
+          state.filed = false;
+          state.showAutoDetails = false;
+          state.screen = 'overview';
+          announce('Demo reset to initial state.');
+          render();
+        }
+      });
+
+      // Invariant self-check on startup
+      console.assert(VENDORS.length === 12, 'Expected 12 vendors');
+      console.assert(PURCHASE_REGISTER.length === 40, 'Expected 40 purchase invoices');
+      console.assert(RECON.judgment.length === 7 && RECON.judgment[0].ai.confidence === 'Low', 'Expected 7 judgment items with Low pinned first');
+
+      // Expose deterministic hook for self-check without polluting global UX
+      window.__PREFILE__ = { VENDORS, PURCHASE_REGISTER, GSTR_2B, RECON, getSummary, recordDecision, state };
+
+      render();
+    })();
+  </script>
+</body>
+</html>

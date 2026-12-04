@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GST Pre-file Check — Deliverables Deck</title>
+  <style>
+    :root {
+      --bg-page: #F6F4EF;
+      --bg-subtle: #EDE9DF;
+      --bg-card: #FFFFFF;
+      --ink: #171614;
+      --ink-muted: #524E48;
+      --border: #9E978B;
+      --border-soft: #DCD6CA;
+
+      --green-ink: #14532D;
+      --green-bg: #ECF7F0;
+      --green-border: #2E7D4F;
+
+      --amber-ink: #78350F;
+      --amber-bg: #FEF6E6;
+      --amber-border: #B45309;
+
+      --red-ink: #7F1D1D;
+      --red-bg: #FEF0F0;
+      --red-border: #B91C1C;
+
+      --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+      --radius: 8px;
+      --radius-sm: 5px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg-page);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :where(a, button):focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .serif { font-family: var(--font-serif); }
+    .num { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); font-size: 0.84em; }
+
+    /* Top deck controls */
+    .deck-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .deck-bar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .deck-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+    }
+
+    .deck-brand strong {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+    }
+
+    .deck-brand span {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .deck-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .btn {
+      appearance: none;
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.4rem 0.8rem;
+      min-block-size: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--bg-subtle); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg-card);
+    }
+    .btn-primary:hover:not(:disabled) { background: #2C2A26; }
+
+    .slide-pills {
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    .pill-btn {
+      appearance: none;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      min-inline-size: 32px;
+      min-block-size: 32px;
+      padding: 0.25rem 0.55rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-page);
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .pill-btn[aria-current="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg-card);
+    }
+
+    /* Slide stage */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    .slide {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 2.25rem;
+      min-block-size: 580px;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    .slide.is-active { display: flex; }
+
+    .slide-kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-serif);
+      margin: 0;
+      text-wrap: balance;
+      letter-spacing: -0.015em;
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 1.25rem + 1.4vw, 2.2rem);
+      line-height: 1.18;
+    }
+
+    h2 {
+      font-size: 1.12rem;
+      line-height: 1.25;
+      margin-bottom: 0.45rem;
+    }
+
+    p {
+      margin: 0;
+      max-width: 72ch;
+      text-wrap: pretty;
+    }
+
+    .lead {
+      font-size: 1.02rem;
+      color: var(--ink-muted);
+      margin-top: 0.45rem;
+    }
+
+    .slide-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border-soft);
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .box {
+      background: var(--bg-page);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.1rem;
+    }
+
+    .box-strong {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.1rem;
+    }
+
+    .stat-num {
+      font-family: var(--font-serif);
+      font-size: 1.85rem;
+      font-weight: 700;
+      line-height: 1.1;
+      margin: 0.25rem 0;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.16rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .tone-green { background: var(--green-bg); border-color: var(--green-border); color: var(--green-ink); }
+    .tone-amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber-ink); }
+    .tone-red   { background: var(--red-bg);   border-color: var(--red-border);   color: var(--red-ink); }
+
+    /* Prompt blocks */
+    pre.prompt {
+      margin: 0.45rem 0 0;
+      padding: 0.7rem 0.85rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-left: 3px solid var(--ink);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      text-align: left;
+    }
+
+    caption {
+      text-align: left;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      padding: 0.55rem 0.8rem;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    th, td {
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    tbody tr:last-child td { border-bottom: 0; }
+    .td-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Prototype miniature frame on Slide 4 */
+    .proto-frame {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      overflow: hidden;
+    }
+
+    .proto-chrome {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 0.45rem 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+    }
+
+    .proto-body {
+      padding: 0.9rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .mini-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.85rem;
+      font-size: 0.82rem;
+    }
+
+    .mini-card.pin { border-left: 4px solid var(--amber-border); }
+
+    /* Horizontal bar chart for dashboard mockup */
+    .bar-track {
+      block-size: 10px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.3rem;
+    }
+
+    .bar-fill {
+      block-size: 100%;
+      background: var(--ink);
+    }
+
+    .bar-fill.green { background: var(--green-border); }
+    .bar-fill.amber { background: var(--amber-border); }
+
+    ul.clean {
+      margin: 0.35rem 0 0;
+      padding-left: 1.15rem;
+    }
+
+    ul.clean li { margin-bottom: 0.3rem; }
+
+    @media (forced-colors: active) {
+      .slide, .box, .box-strong, .mini-card, .btn, .pill-btn, .chip {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    @media print {
+      body { background: #FFFFFF; }
+      .deck-bar { display: none; }
+      main { max-width: none; padding: 0; }
+      .slide {
+        display: flex !important;
+        page-break-after: always;
+        break-after: page;
+        border: 1px solid #999;
+        margin-bottom: 0.5rem;
+        min-block-size: 0;
+      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="deck-bar">
+    <div class="deck-bar-inner">
+      <div class="deck-brand">
+        <strong>GST Pre-file Check</strong>
+        <span>PM Case Deliverables · 6 Slides</span>
+      </div>
+      <div class="deck-controls">
+        <div class="slide-pills" role="navigation" aria-label="Slide selector">
+          <button type="button" class="pill-btn" data-jump="0" aria-current="true">1</button>
+          <button type="button" class="pill-btn" data-jump="1">2</button>
+          <button type="button" class="pill-btn" data-jump="2">3</button>
+          <button type="button" class="pill-btn" data-jump="3">4</button>
+          <button type="button" class="pill-btn" data-jump="4">5</button>
+          <button type="button" class="pill-btn" data-jump="5">6</button>
+        </div>
+        <button type="button" class="btn" id="prev-slide-btn" disabled>← Prev</button>
+        <button type="button" class="btn btn-primary" id="next-slide-btn">Next →</button>
+        <button type="button" class="btn" id="print-deck-btn">Print / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="deck-stage">
+    <!-- SLIDE 1 -->
+    <section class="slide is-active" aria-labelledby="s1-title">
+      <div>
+        <div class="slide-kicker">Slide 1 of 6 · Problem Statement &amp; User Need</div>
+        <h1 id="s1-title">Small accountants don’t need another mismatch bucket — they need to know what to do before filing.</h1>
+        <p class="lead">Target user: SMB accounts team managing 1 GSTIN (~40 purchase invoices/month across 12 vendors) under tightening IMS and GSTR-3B enforcement.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="box">
+          <div class="stat-label">The Bottleneck</div>
+          <div class="stat-num">Vendor chasing</div>
+          <p>Practitioners cite GSTR-2B reconciliation as the slowest monthly task — the drag is validating mismatches and chasing suppliers, not line-item matching (<em>Business Standard, "GST at 9"</em>).</p>
+        </div>
+        <div class="box">
+          <div class="stat-label">Rising Compliance Risk</div>
+          <div class="stat-num">7 days / 18%</div>
+          <p>Under IMS, inaction becomes deemed acceptance. Practitioners report a Zero-Mismatch GSTR-3B block (since ~Apr 2026) plus DRC-01C notices requiring a 7-day reply and 18% interest on excess ITC.</p>
+        </div>
+        <div class="box">
+          <div class="stat-label">Incumbent Gap</div>
+          <div class="stat-num">Buckets ≠ Action</div>
+          <p>Tally, ClearTax, and Sovos group invoices into <em>Value Mismatch</em> or <em>IMS Only</em>, then leave an SMB accountant to figure out whether to Accept, Hold, Reject, or chase.</p>
+        </div>
+      </div>
+
+      <div class="box-strong">
+        <strong>Hero Feature — Pre-file Check:</strong> Deterministic rules clear exact and ≤₹5 rounding matches silently (34 of 40 in demo). AI explains the remaining 7 traps, recommends <strong>Accept / Hold / Reject</strong> with a confidence band, drafts a WhatsApp vendor message, and gates GSTR-3B sign-off until unresolved ITC at risk hits ₹0.
+      </div>
+
+      <footer class="slide-foot">
+        <span>Use ← / → arrow keys or buttons above to navigate</span>
+        <span>Slide 1 / 6</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide" aria-labelledby="s2-title">
+      <div>
+        <div class="slide-kicker">Slide 2 of 6 · AI Prompts &amp; Tool Choices (Part 1: Design &amp; Copy)</div>
+        <h1 id="s2-title">Using AI where judgment lives — and deterministic code everywhere else.</h1>
+        <p class="lead">Decision rule: never let an LLM do arithmetic or exact matching. Reserve AI for fuzzy reasoning, Section 17(5) classification, plain-English explanations, and vendor messages.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Artifact-by-artifact tool selection and prompt pattern</caption>
+          <thead>
+            <tr>
+              <th scope="col">Artifact</th>
+              <th scope="col">Tool Choice</th>
+              <th scope="col">Prompt Used</th>
+              <th scope="col">Output Guardrail</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Persona &amp; 8-Trap Dataset</strong></td>
+              <td>Structured interview + LLM synthesis</td>
+              <td><em>"Generate 40 Nov-2026 purchase invoices across 12 Indian SMB vendors for 1 MH GSTIN. Embed 8 traps: bulk exact matches, ₹1–2 rounding, transposed invoice #, 18% vs 12% rate, unfiled 2B, duplicate across similar vendor names with distinct GSTINs, unmatched 2B credit note, and Sec 17(5) food bill."</em></td>
+              <td>Verified 40 PR rows, 12 unique GSTINs, and exact tax math via Node assertions.</td>
+            </tr>
+            <tr>
+              <td><strong>2. Triage Flow &amp; Confidence</strong></td>
+              <td>Prompt engineering + rule split</td>
+              <td><em>"Assign Accept / Hold / Reject plus High / Medium / Low confidence (no percentages) and a 1-sentence reason grounded in IMS/DRC-01C rules. Pin Low confidence first."</em></td>
+              <td>Filing action stays human-gated; overrides require a written audit note.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Vendor Chase Copy</strong></td>
+              <td>LLM copy generation (pre-baked JSON)</td>
+              <td><em>"Write a polite, WhatsApp-ready message under 45 words citing vendor name, invoice #, date, GST amount, and exact ask (file GSTR-1 / confirm rate / clarify CN)."</em></td>
+              <td>Copy-button only; human reviews before pasting into WhatsApp.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <div class="box">
+          <h2>Example Generated Reason (Trap 4 — Missing in 2B)</h2>
+          <p class="mono" style="margin-top:0.35rem;">"Invoice SES/26/569 (₹45,000 ITC) is absent from GSTR-2B; claiming it before the supplier files risks GSTR-3B blockage and a DRC-01C notice with 18% interest."</p>
+        </div>
+        <div class="box">
+          <h2>Example WhatsApp Chase Draft (Pre-baked)</h2>
+          <p class="mono" style="margin-top:0.35rem;">"Hi Sahyadri Electricals team, invoice SES/26/569 dated 25-Nov-2026 for ₹2,95,000 (GST ₹45,000) is not showing in our Nov GSTR-2B yet. Please upload it in GSTR-1/IFF so we can clear ITC before filing."</p>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span>Pre-generated AI outputs ensure zero runtime latency or hallucination drift during demo</span>
+        <span>Slide 2 / 6</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide" aria-labelledby="s3-title">
+      <div>
+        <div class="slide-kicker">Slide 3 of 6 · AI Prompts &amp; Tool Choices (Part 2: Code &amp; Verification)</div>
+        <h1 id="s3-title">Single-file HTML architecture: fast to ship, trivial to inspect, zero build chain.</h1>
+        <p class="lead">Tool stack chosen for an hours-long PM build: vanilla HTML/CSS/JS with embedded dataset + Node assertion tests + `modern-web-guidance` accessibility checks.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="box">
+          <h2>Code-Generation Prompt (Prototype Build)</h2>
+          <pre class="prompt">Build one self-contained HTML file (no frameworks, no build step, no live API calls).
+1. Run deterministic reconcile(pr, gstr2b, aiMap): auto-accept exact matches and &lt;= ₹5 rounding diffs into one collapsed line.
+2. Sort judgment cards: Low confidence pinned first, then descending ITC at stake.
+3. Require a non-empty override note whenever human decision != AI recommendation; log timestamp, invoice, AI rec, confidence, decision, override flag, and note.
+4. Gate "Ready to file (Simulated)" until unresolved items == 0. Include CSV audit export.</pre>
+        </div>
+
+        <div class="box">
+          <h2>Verification Prompt &amp; Tool Choices</h2>
+          <pre class="prompt">Write a headless Node assertion harness against the embedded script:
+- Assert 12 vendors, 40 PR invoices, 32 exact + 2 rounding auto-resolved, 7 judgment cards.
+- Assert Low-confidence item sits at index 0, remaining items sorted by ITC at stake descending.
+- Simulate resolving all 7 items with 1 override on Trap 5; assert unresolvedRisk == 0, overrideCount == 1, auditLog.length == 7.</pre>
+          <p style="margin-top:0.65rem;font-size:0.88rem;"><strong>Why this stack:</strong> Opens directly via <code>file://</code> in any interviewer browser, avoids React/bundler boilerplate, and enforces WCAG contrast, native <code>&lt;dialog&gt;</code>, and <code>tabular-nums</code>.</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="box-strong">
+          <div class="stat-label">Deterministic Engine</div>
+          <p>Handles GSTIN + invoice matching, ±₹5 rounding, adjacent-digit swap check, Levenshtein vendor-name similarity, and ₹ ITC totals.</p>
+        </div>
+        <div class="box-strong">
+          <div class="stat-label">Pre-computed AI Layer</div>
+          <p>Keyed by invoice ID (<code>AI_OUTPUTS</code>) for instant offline playback while preserving realistic Low/Medium/High confidence calibration.</p>
+        </div>
+        <div class="box-strong">
+          <div class="stat-label">Deliberate Cuts</div>
+          <p>No login, file upload, multi-month switcher, or live WhatsApp API — keeps scope focused on the core pre-file decision loop.</p>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span>Self-check assertions embedded at startup + verified in Node</span>
+        <span>Slide 3 / 6</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide" aria-labelledby="s4-title">
+      <div>
+        <div class="slide-kicker">Slide 4 of 6 · Prototype Walkthrough</div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:0.75rem;">
+          <div>
+            <h1 id="s4-title">Three-step workflow: Overview → Review Queue → Gated Sign-off.</h1>
+            <p class="lead">Built in warm-stone editorial styling (serif numerals, clean sans UI, no gradients, restrained status chips).</p>
+          </div>
+          <a class="btn btn-primary" href="./gst-prefile-check.html" target="_blank" rel="noopener">Open live prototype ↗</a>
+        </div>
+      </div>
+
+      <div class="proto-frame">
+        <div class="proto-chrome">
+          <span><strong>GST Pre-file Check</strong> · GSTIN <span class="mono">27AABCM4821K1Z9</span> · Nov 2026</span>
+          <span>Step 1: Overview → <strong>Step 2: Review queue (7 left)</strong> → Step 3: Sign-off · <strong>ITC at risk: ₹1,24,200</strong></span>
+        </div>
+        <div style="padding:0.75rem 0.9rem 0;">
+          <div class="mini-card" style="border-left:4px solid var(--green-border);display:flex;justify-content:space-between;align-items:center;">
+            <span><span class="chip tone-green">✓ Auto-resolved</span> <strong>34 matched, nothing to do</strong> (32 exact + 2 rounding ≤ ₹5 · ₹11,76,606 ITC)</span>
+            <span class="mono" style="color:var(--ink-muted);">[Show details]</span>
+          </div>
+        </div>
+        <div class="proto-body">
+          <div class="mini-card pin">
+            <div style="display:flex;justify-content:space-between;gap:0.5rem;">
+              <span class="chip tone-red">○ Low confidence · Pinned</span>
+              <strong class="serif num">₹14,400</strong>
+            </div>
+            <p style="margin-top:0.45rem;"><strong>Malabar Paper &amp; Board Mills</strong> · <span class="mono">MPB/CN/26/089</span></p>
+            <p style="color:var(--ink-muted);margin-top:0.25rem;">Credit note in 2B with no matching return in books. AI suggests <strong>Hold</strong> and drafts WhatsApp check.</p>
+          </div>
+
+          <div class="mini-card">
+            <div style="display:flex;justify-content:space-between;gap:0.5rem;">
+              <span class="chip tone-amber">◐ Medium confidence</span>
+              <strong class="serif num">₹21,600</strong>
+            </div>
+            <p style="margin-top:0.45rem;"><strong>Sri Ganesh Logistics Pvt Ltd</strong> · <span class="mono">SRG/26/339</span></p>
+            <p style="color:var(--ink-muted);margin-top:0.25rem;">AI flags suspected duplicate of <em>Shree Ganesh</em> and suggests <strong>Reject</strong>. Human spots distinct GSTINs → overrides to <strong>Accept</strong> + required note.</p>
+          </div>
+
+          <div class="mini-card">
+            <div style="display:flex;justify-content:space-between;gap:0.5rem;">
+              <span class="chip tone-green">● High confidence</span>
+              <strong class="serif num">₹45,000</strong>
+            </div>
+            <p style="margin-top:0.45rem;"><strong>Sahyadri Electricals</strong> · <span class="mono">SES/26/569</span></p>
+            <p style="color:var(--ink-muted);margin-top:0.25rem;">Missing from 2B. AI suggests <strong>Hold</strong>, cites DRC-01C 18% interest risk, and prepares copyable WhatsApp nudge.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span>Code artifact: <code>gst-prefile-check.html</code> (self-contained HTML/CSS/JS)</span>
+        <span>Slide 4 / 6</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide" aria-labelledby="s5-title">
+      <div>
+        <div class="slide-kicker">Slide 5 of 6 · Proposed OKRs &amp; Dashboard Mock-up</div>
+        <h1 id="s5-title">Measure time saved, calibrated trust, and post-filing safety — not vanity clicks.</h1>
+        <p class="lead"><strong>Objective:</strong> Cut monthly GST pre-file reconciliation effort in half while eliminating avoidable excess-ITC filing notices.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="box">
+          <div class="stat-label">KR 1 · Efficiency</div>
+          <div class="stat-num num">-50% time</div>
+          <p>Cut monthly 2B exception triage + vendor chase prep from ~4.0 hrs to &lt;2.0 hrs per GSTIN within 90 days.</p>
+        </div>
+        <div class="box">
+          <div class="stat-label">KR 2 · Calibrated Trust</div>
+          <div class="stat-num num">≥85% accept</div>
+          <p>≥85% acceptance on High-confidence AI suggestions; 100% of overrides captured with a mandatory human note.</p>
+        </div>
+        <div class="box">
+          <div class="stat-label">KR 3 · Compliance Outcome</div>
+          <div class="stat-num num">&lt;1% DRC-01C</div>
+          <p>Keep post-filing DRC-01C mismatch notices and 18% ITC reversal penalties below 1% of filed returns.</p>
+        </div>
+      </div>
+
+      <div class="box-strong">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
+          <strong>Product Health Dashboard Mock-up (90-Day Pilot Cohort · Simulated Telemetry)</strong>
+          <span class="chip tone-green">On track</span>
+        </div>
+        <div class="grid-4">
+          <div class="mini-card">
+            <div class="stat-label">Median Review Time</div>
+            <div class="serif num" style="font-size:1.45rem;font-weight:700;">1.6 hrs</div>
+            <span style="font-size:0.78rem;color:var(--green-ink);">Down from 3.7 hrs baseline</span>
+            <div class="bar-track"><div class="bar-fill green" style="width:78%;"></div></div>
+          </div>
+          <div class="mini-card">
+            <div class="stat-label">High-Conf Acceptance</div>
+            <div class="serif num" style="font-size:1.45rem;font-weight:700;">88.4%</div>
+            <span style="font-size:0.78rem;color:var(--ink-muted);">Target: ≥ 85.0%</span>
+            <div class="bar-track"><div class="bar-fill green" style="width:88%;"></div></div>
+          </div>
+          <div class="mini-card">
+            <div class="stat-label">Override Rate (All)</div>
+            <div class="serif num" style="font-size:1.45rem;font-weight:700;">9.4%</div>
+            <span style="font-size:0.78rem;color:var(--amber-ink);">Top driver: multi-GSTIN vendors</span>
+            <div class="bar-track"><div class="bar-fill amber" style="width:28%;"></div></div>
+          </div>
+          <div class="mini-card">
+            <div class="stat-label">WhatsApp Chase Recovery</div>
+            <div class="serif num" style="font-size:1.45rem;font-weight:700;">64%</div>
+            <span style="font-size:0.78rem;color:var(--ink-muted);">Vendors filed before 3B cutoff</span>
+            <div class="bar-track"><div class="bar-fill" style="width:64%;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span>Guardrail metric: Zero silent overrides and 0% auto-filing without human click</span>
+        <span>Slide 5 / 6</span>
+      </footer>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide" aria-labelledby="s6-title">
+      <div>
+        <div class="slide-kicker">Slide 6 of 6 · Roll-out Plan &amp; AI-Driven A/B Feedback Loop</div>
+        <h1 id="s6-title">De-risk with shadow scoring first, then turn every override into a weekly model test.</h1>
+        <p class="lead">Staged release protects tax accuracy while structured override notes power continuous prompt and UX A/B experimentation.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="box">
+          <span class="chip">Weeks 1–2</span>
+          <h2 style="margin-top:0.45rem;">Phase 1: Shadow Mode</h2>
+          <p>Run Pre-file Check silently on 20 design-partner SMBs. Compare AI recommendations against CA final 3B filings to calibrate High/Medium/Low thresholds before exposing UI.</p>
+        </div>
+        <div class="box">
+          <span class="chip tone-amber">Weeks 3–6</span>
+          <h2 style="margin-top:0.45rem;">Phase 2: Draft-and-Approve Beta</h2>
+          <p>Enable Review Queue for 100 SMBs. Auto-resolve exact + ₹5 rounding only; enforce mandatory override notes and sign-off gating.</p>
+        </div>
+        <div class="box">
+          <span class="chip tone-green">Week 7+</span>
+          <h2 style="margin-top:0.45rem;">Phase 3: GA &amp; Roadmap</h2>
+          <p>Roll out to all single-GSTIN accounts. Layer multi-month alerts, scheduled WhatsApp reminders, and CA multi-GSTIN views on top of proven triage.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Continuous AI-driven feedback loop &amp; active A/B test backlog</caption>
+          <thead>
+            <tr>
+              <th scope="col">Experiment</th>
+              <th scope="col">Control vs. AI Variant</th>
+              <th scope="col">Primary Metric</th>
+              <th scope="col">Loop Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Duplicate Heuristic</strong></td>
+              <td>Name similarity vs. GSTIN-aware vendor clustering</td>
+              <td class="td-num">False-reject override rate</td>
+              <td>LLM clusters override notes weekly (e.g. <em>"distinct GSTINs"</em>) to patch rules.</td>
+            </tr>
+            <tr>
+              <td><strong>2. Queue Ordering</strong></td>
+              <td>Pure ₹ ITC descending vs. Low-confidence pinned first</td>
+              <td class="td-num">Low-conf error catch rate</td>
+              <td>Keep Low-pinned if human catch rate on traps rises without slowing sign-off.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Chase Copy Tone</strong></td>
+              <td>Polite reminder vs. DRC-01C deadline-aware draft</td>
+              <td class="td-num">48h supplier GSTR-1 upload %</td>
+              <td>Bandit selects highest-converting template per vendor segment.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="slide-foot">
+        <span>Every human override becomes labeled eval data for next week's prompt regression suite</span>
+        <span>Slide 6 / 6</span>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const pills = Array.from(document.querySelectorAll('.pill-btn'));
+      const prevBtn = document.getElementById('prev-slide-btn');
+      const nextBtn = document.getElementById('next-slide-btn');
+      let current = 0;
+
+      function showSlide(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((s, i) => s.classList.toggle('is-active', i === current));
+        pills.forEach((p, i) => {
+          if (i === current) p.setAttribute('aria-current', 'true');
+          else p.removeAttribute('aria-current');
+        });
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === slides.length - 1;
+      }
+
+      prevBtn.addEventListener('click', () => showSlide(current - 1));
+      nextBtn.addEventListener('click', () => showSlide(current + 1));
+      pills.forEach(p => p.addEventListener('click', () => showSlide(Number(p.dataset.jump))));
+      document.getElementById('print-deck-btn').addEventListener('click', () => window.print());
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') showSlide(current + 1);
+        else if (e.key === 'ArrowLeft') showSlide(current - 1);
+      });
+
+      console.assert(slides.length === 6, 'Deck must have max 6 slides');
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>
